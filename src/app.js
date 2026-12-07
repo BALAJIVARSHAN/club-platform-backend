@@ -4,10 +4,11 @@ const cors = require('cors');
 const { attachUser } = require('./middleware/auth.middleware');
 const errorHandler = require('./middleware/errorHandler');
 const apiRoutes = require('./routes');
+const corsOptions = require('./config/cors');
 
 const app = express();
 
-app.use(cors());
+app.use(cors(corsOptions));
 app.use(express.json());
 app.use(attachUser);
 
