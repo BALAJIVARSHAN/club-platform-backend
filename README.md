@@ -17,8 +17,17 @@ npm run dev             # starts on http://localhost:4000 with nodemon
 ```
 
 Get your keys from Supabase dashboard → Project Settings → API.
-`SUPABASE_SERVICE_ROLE_KEY` is only needed for `npm run seed` and any
-future admin-only routes — never expose it to the frontend.
+`SUPABASE_SERVICE_ROLE_KEY` is only needed for `npm run seed` and the
+admin routes (role changes, stats, moderation deletes) — never expose it to
+the frontend.
+
+Other variables:
+
+- `CORS_ORIGIN` — comma-separated frontend origins allowed by CORS (for
+  example `http://localhost:5173`). If unset, all origins are allowed in
+  development and blocked when `NODE_ENV=production`.
+- `NODE_ENV` — set to `production` when deployed.
+- `PORT` — defaults to 4000.
 
 ## Folder structure
 
@@ -28,22 +37,28 @@ src/
   app.js            Express app: middleware, route mounting, error handler
   config/
     supabaseClient.js   supabaseAdmin (service role) + getClientForRequest (per-user, RLS-scoped)
+    cors.js             allowed origins from CORS_ORIGIN
   middleware/
     auth.middleware.js  attaches req.user from the Supabase JWT; requireAuth guards routes
+    role.middleware.js  requireRole(...roles) checks the user's role via get_user_role
     errorHandler.js
+  controllers/        request handlers (search, reports, admin)
+  utils/
+    http.js           httpError, UUID check, paging helper
   routes/
     index.js        mounts every module's router under /api
     *.routes.js      one file per API area (see ownership map below)
   db/
-    migrations/001_init.sql   the full schema migration (source of truth: club_platform_schema.dbml)
+    migrations/       001_init.sql, 002_search_fts.sql, 003_grants.sql, 004_protect_role.sql
     seed.js          dummy data for local dev/testing (npm run seed)
 ```
 
 ## Route ownership map
 
 Matches the team's original role split (see section 15 of the proposal doc).
-Each `*.routes.js` file has an `Owner:` comment at the top — replace the stub
-`router.get('/', ...)` handler with real logic in your own file only.
+Routes that still return "not implemented yet" are stubs — replace the stub
+`router.get('/', ...)` handler with real logic in your own route and
+controller files only.
 
 | Base path         | Owner                              |
 | ------------------ | ----------------------------------- |
@@ -55,8 +70,8 @@ Each `*.routes.js` file has an `Owner:` comment at the top — replace the stub
 | `/api/tags`         | m2                                  |
 | `/api/debates`      | m3                                  |
 | `/api/search`       | m5 (Balaji)                         |
-| `/api/admin`        | m5 (Balaji) — per resolved Dev6 role |
-| `/api/reports`      | m5 (Balaji) — per resolved Dev6 role |
+| `/api/admin`        | m5 (Balaji) — implemented, per resolved Dev6 role |
+| `/api/reports`      | m5 (Balaji) — implemented, per resolved Dev6 role |
 | `/api/notifications`| TBD — confirm with team             |
 | `/api/games`        | FUTURE — Phase 5 dev                |
 | `/api/streaks`      | FUTURE — Phase 5 dev                |
@@ -86,8 +101,15 @@ admin/moderator override" pattern. Two clients are available in
 
 ## Running the migration / seed data
 
-The migration (`src/db/migrations/001_init.sql`) should already be run in
-the Supabase SQL Editor before anyone builds against this repo. To
+Run the migrations in order in the Supabase SQL Editor before anyone builds
+against this repo:
+
+1. `001_init.sql` — schema, triggers, RLS policies
+2. `002_search_fts.sql` — full-text search functions
+3. `003_grants.sql` — table grants for anon, authenticated and service_role
+4. `004_protect_role.sql` — blocks non-service roles from changing `role_id`
+
+A fresh Supabase project needs all four. To
 populate local test data:
 
 ```bash
