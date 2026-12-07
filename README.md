@@ -49,7 +49,7 @@ src/
     index.js        mounts every module's router under /api
     *.routes.js      one file per API area (see ownership map below)
   db/
-    migrations/       001_init.sql, 002_search_fts.sql, 003_grants.sql, 004_protect_role.sql
+    migrations/       001_init.sql, 002_search_fts.sql, 003_grants.sql, 004_protect_role.sql, 005_search_weights.sql
     seed.js          dummy data for local dev/testing (npm run seed)
 ```
 
@@ -108,8 +108,9 @@ against this repo:
 2. `002_search_fts.sql` — full-text search functions
 3. `003_grants.sql` — table grants for anon, authenticated and service_role
 4. `004_protect_role.sql` — blocks non-service roles from changing `role_id`
+5. `005_search_weights.sql` — title matches rank above body matches in search
 
-A fresh Supabase project needs all four. To
+A fresh Supabase project needs all five. To
 populate local test data:
 
 ```bash
