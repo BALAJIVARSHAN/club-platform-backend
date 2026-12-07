@@ -51,3 +51,31 @@ GET {{baseUrl}}/api/search?q=test&type=invalid
 # Uses the token captured from the "login" request above.
 # GET {{baseUrl}}/api/some-protected-route
 # Authorization: Bearer {{login.response.body.access_token}}
+
+### Reports: create
+POST {{baseUrl}}/api/reports
+Authorization: Bearer {{memberToken}}
+Content-Type: application/json
+
+{
+  "target_type": "post",
+  "target_id": "paste-post-uuid",
+  "reason": "Spam content"
+}
+
+### Reports: mine
+GET {{baseUrl}}/api/reports/mine
+Authorization: Bearer {{memberToken}}
+
+### Reports: staff list
+GET {{baseUrl}}/api/reports?status=pending
+Authorization: Bearer {{modToken}}
+
+### Reports: resolve
+PATCH {{baseUrl}}/api/reports/paste-report-uuid
+Authorization: Bearer {{modToken}}
+Content-Type: application/json
+
+{
+  "status": "actioned"
+}

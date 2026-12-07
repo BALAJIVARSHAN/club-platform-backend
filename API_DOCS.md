@@ -109,3 +109,23 @@ README). Each currently returns:
 - `notifications` has no public INSERT policy by design (see README) —
   any route that should trigger a notification needs to use `supabaseAdmin`
   server-side to insert it.
+
+## Reports
+
+All report endpoints require `Authorization: Bearer <token>`.
+
+### POST /api/reports
+Report content or a user.
+
+Body: `target_type` (`post`, `comment`, `user`, `debate_argument`), `target_id` (UUID), `reason` (3-500 chars).
+
+Responses: `201` created, `400` validation error, `404` target not found, `409` you already have a pending report for this item.
+
+### GET /api/reports/mine
+Your own reports, newest first. Query: `page`, `limit` (max 50).
+
+### GET /api/reports
+Admin and moderator only. All reports with reporter username. Query: `status` (`pending`, `reviewed`, `actioned`, `dismissed`), `page`, `limit`.
+
+### PATCH /api/reports/:id
+Admin and moderator only. Body: `status` (`reviewed`, `actioned`, `dismissed`). Sets `reviewed_by`, and `resolved_at` for actioned and dismissed.
