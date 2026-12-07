@@ -129,3 +129,31 @@ Admin and moderator only. All reports with reporter username. Query: `status` (`
 
 ### PATCH /api/reports/:id
 Admin and moderator only. Body: `status` (`reviewed`, `actioned`, `dismissed`). Sets `reviewed_by`, and `resolved_at` for actioned and dismissed.
+
+## Admin
+
+All admin endpoints require `Authorization: Bearer <token>`.
+
+### GET /api/admin/stats
+Admin only. Returns counts for `users`, `publishedPosts`, `draftPosts`, `debates`, `comments` and `pendingReports`.
+
+### GET /api/admin/users
+Admin only. Query: `q` (matches username or display name), `page`, `limit` (max 50). Each user includes `role.name`.
+
+### PATCH /api/admin/users/:id/role
+Admin only. Body: `role` (`member`, `moderator`, `admin`). You cannot change your own role. Role changes go through the service role because a database trigger blocks `role_id` updates from normal users.
+
+### POST /api/admin/announcements
+Admin only. Body: `title` (3-150 chars), `content` (3-5000 chars). Returns `201`.
+
+### PATCH /api/admin/announcements/:id
+Admin only. Body: `title` and/or `content`.
+
+### DELETE /api/admin/announcements/:id
+Admin only. Returns `204`, or `404` if it does not exist.
+
+### DELETE /api/admin/posts/:id
+Admin and moderator. Returns `204`, or `404` if it does not exist.
+
+### DELETE /api/admin/comments/:id
+Admin and moderator. Returns `204`, or `404` if it does not exist.

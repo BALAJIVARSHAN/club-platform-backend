@@ -79,3 +79,38 @@ Content-Type: application/json
 {
   "status": "actioned"
 }
+
+### Admin: stats
+GET {{baseUrl}}/api/admin/stats
+Authorization: Bearer {{adminToken}}
+
+### Admin: users
+GET {{baseUrl}}/api/admin/users?q=esha
+Authorization: Bearer {{adminToken}}
+
+### Admin: set role
+PATCH {{baseUrl}}/api/admin/users/paste-user-uuid/role
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "role": "moderator"
+}
+
+### Admin: create announcement
+POST {{baseUrl}}/api/admin/announcements
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "title": "Welcome",
+  "content": "Announcement text"
+}
+
+### Admin: delete post
+DELETE {{baseUrl}}/api/admin/posts/paste-post-uuid
+Authorization: Bearer {{modToken}}
+
+### Admin: delete comment
+DELETE {{baseUrl}}/api/admin/comments/paste-comment-uuid
+Authorization: Bearer {{modToken}}
